@@ -32,6 +32,7 @@ import { Route as AdminKycRouteImport } from './routes/admin.kyc'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminSetupRouteImport } from './routes/admin.setup'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
+import { Route as AdminWithdrawalSettingsRouteImport } from './routes/admin.withdrawal-settings'
 import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
 import { Route as AuthenticatedInvestmentsIndexRouteImport } from './routes/_authenticated/investments.index'
 import { Route as AuthenticatedInvestmentsIdRouteImport } from './routes/_authenticated/investments.$id'
@@ -154,6 +155,11 @@ const AdminSupportRoute = AdminSupportRouteImport.update({
   path: '/admin/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminWithdrawalSettingsRoute = AdminWithdrawalSettingsRouteImport.update({
+  id: '/admin/withdrawal-settings',
+  path: '/admin/withdrawal-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
   id: '/admin/withdrawals',
   path: '/admin/withdrawals',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/setup': typeof AdminSetupRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/withdrawal-settings': typeof AdminWithdrawalSettingsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/admin/': typeof AdminIndexRoute
   '/investments/$id': typeof AuthenticatedInvestmentsIdRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/setup': typeof AdminSetupRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/withdrawal-settings': typeof AdminWithdrawalSettingsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/admin': typeof AdminIndexRoute
   '/investments/$id': typeof AuthenticatedInvestmentsIdRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/admin/setup': typeof AdminSetupRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/withdrawal-settings': typeof AdminWithdrawalSettingsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/investments/$id': typeof AuthenticatedInvestmentsIdRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/setup'
     | '/admin/support'
+    | '/admin/withdrawal-settings'
     | '/admin/withdrawals'
     | '/admin/'
     | '/investments/$id'
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/setup'
     | '/admin/support'
+    | '/admin/withdrawal-settings'
     | '/admin/withdrawals'
     | '/admin'
     | '/investments/$id'
@@ -354,6 +365,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/setup'
     | '/admin/support'
+    | '/admin/withdrawal-settings'
     | '/admin/withdrawals'
     | '/admin/'
     | '/_authenticated/investments/$id'
@@ -376,6 +388,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminSetupRoute: typeof AdminSetupRoute
   AdminSupportRoute: typeof AdminSupportRoute
+  AdminWithdrawalSettingsRoute: typeof AdminWithdrawalSettingsRoute
   AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminUsersIdRoute: typeof AdminUsersIdRoute
@@ -545,6 +558,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/withdrawal-settings': {
+      id: '/admin/withdrawal-settings'
+      path: '/admin/withdrawal-settings'
+      fullPath: '/admin/withdrawal-settings'
+      preLoaderRoute: typeof AdminWithdrawalSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/withdrawals': {
       id: '/admin/withdrawals'
       path: '/admin/withdrawals'
@@ -628,6 +648,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminSetupRoute: AdminSetupRoute,
   AdminSupportRoute: AdminSupportRoute,
+  AdminWithdrawalSettingsRoute: AdminWithdrawalSettingsRoute,
   AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminUsersIdRoute: AdminUsersIdRoute,

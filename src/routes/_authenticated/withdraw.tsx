@@ -2,18 +2,19 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, ShieldAlert, Wallet } from "lucide-react";
-import { toast } from "sonner";
 import { z } from "zod";
 import { AppShell } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyState, SkeletonRows } from "@/components/States";
+import { WithdrawalSuccessModal, WithdrawalBlockedModal } from "@/components/WithdrawalModals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { restrictionActive, useAccount, useRestriction, useWithdrawals } from "@/hooks/useBanking";
-import { db, friendlyError } from "@/lib/db";
+import { friendlyError } from "@/lib/db";
+import { submitWithdrawal, WITHDRAWAL_BLOCKED_PREFIX } from "@/lib/withdrawal.functions";
 import { formatDate, formatDateTime, money } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/withdraw")({
@@ -58,28 +59,41 @@ function WithdrawPage() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Modal state
+  const [successRef, setSuccessRef] = useState<string | null>(null);
+  const [blockedMsg, setBlockedMsg] = useState<string | null>(null);
+
   const available = account.data?.available ?? 0;
   const blocked = restrictionActive(restriction.data) || profile?.status === "suspended";
 
   const mutation = useMutation({
     mutationFn: async (values: z.infer<typeof schema>) => {
-      const { error } = await db.rpc("request_withdrawal", {
-        _amount: values.amount,
-        _bank_name: values.bank_name,
-        _account_name: values.account_name,
-        _account_number: values.account_number,
-        _note: values.note || null,
+      return submitWithdrawal({
+        data: {
+          amount: values.amount,
+          bank_name: values.bank_name,
+          account_name: values.account_name,
+          account_number: values.account_number,
+          note: values.note || undefined,
+        },
       });
-      if (error) throw error;
     },
-    onSuccess: () => {
-      toast.success("Withdrawal request submitted");
+    onSuccess: (result) => {
       setForm((f) => ({ ...f, amount: "", note: "" }));
       void queryClient.invalidateQueries({ queryKey: ["withdrawals"] });
       void queryClient.invalidateQueries({ queryKey: ["account"] });
       void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      setSuccessRef(result.reference ?? "");
     },
-    onError: (error) => toast.error(friendlyError(error, "We couldn't submit your request.")),
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.startsWith(WITHDRAWAL_BLOCKED_PREFIX)) {
+        setBlockedMsg(msg.slice(WITHDRAWAL_BLOCKED_PREFIX.length).trim());
+      } else {
+        // Surface as blocked modal too — no toast for withdrawal errors
+        setBlockedMsg(friendlyError(error, "We couldn't submit your request. Please try again."));
+      }
+    },
   });
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -105,6 +119,13 @@ function WithdrawPage() {
 
   return (
     <AppShell title="Withdraw funds" subtitle="Send money from your available balance to a bank account.">
+      {/* Modals */}
+      {successRef !== null && (
+        <WithdrawalSuccessModal reference={successRef} onClose={() => setSuccessRef(null)} />
+      )}
+      {blockedMsg !== null && (
+        <WithdrawalBlockedModal message={blockedMsg} onClose={() => setBlockedMsg(null)} />
+      )}
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <section className="surface-card p-6">
           <div className="mb-6 rounded-2xl border border-border bg-elevated px-4 py-3">

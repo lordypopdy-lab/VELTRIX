@@ -17,7 +17,7 @@ const serverEnvironmentNames = [
 // when no framework output directory is expected (see vercel.json).
 // Anywhere else (local/self-hosted), keep the standard node-server build.
 const nitroPreset =
-  process.env.NITRO_PRESET || (process.env.VERCEL ? "vercel" : "node-server");
+  process.env["NITRO_PRESET"] || (process.env["VERCEL"] ? "vercel" : "node-server");
 
 export default defineConfig(({ mode }) => {
   const fileEnvironment = loadEnv(mode, process.cwd(), "");
