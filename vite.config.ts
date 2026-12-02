@@ -12,6 +12,13 @@ const serverEnvironmentNames = [
   "SUPABASE_SERVICE_ROLE_KEY",
 ];
 
+// Vercel deploys via the Build Output API: the `vercel` preset emits
+// .vercel/output/{functions,static}, which Vercel picks up automatically
+// when no framework output directory is expected (see vercel.json).
+// Anywhere else (local/self-hosted), keep the standard node-server build.
+const nitroPreset =
+  process.env.NITRO_PRESET || (process.env.VERCEL ? "vercel" : "node-server");
+
 export default defineConfig(({ mode }) => {
   const fileEnvironment = loadEnv(mode, process.cwd(), "");
 
@@ -26,7 +33,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       tsconfigPaths(),
-      nitro({ preset: "node-server" }),
+      nitro({ preset: nitroPreset }),
     ],
   };
 });
