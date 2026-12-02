@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790749049058,
+      "tag": "0000_support_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790832465666,
+      "tag": "0001_support_message_soft_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790832786387,
+      "tag": "0002_support_read_clears_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791319918626,
+      "tag": "0003_secure_admin_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791332538687,
+      "tag": "0004_claim_first_admin_requires_verified_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791334571633,
+      "tag": "0005_admin_user_deletion_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793718475143,
+      "tag": "0006_deposit_methods",
+      "breakpoints": true
+    }
+  ]
+}
