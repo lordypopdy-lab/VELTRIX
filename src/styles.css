@@ -195,3 +195,81 @@
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
+
+/* ============================================================
+   LANDING PAGE ANIMATIONS
+   Only transform and opacity are animated (no layout shift).
+   All entrance animations run once on load with fill-mode: both.
+   prefers-reduced-motion: skip all animations, show final state.
+   ============================================================ */
+
+/* ── A. Hero text: fade + rise from 20px below ─────────────── */
+@keyframes vl-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── B1. Balance card entrance: fade + rise from 14px below ── */
+@keyframes vl-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── B2. Card infinite float: 5px up and back ─────────────── */
+@keyframes vl-float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
+}
+
+/* ── B3. "exactly" word: soft glow pulse on the gradient text */
+@keyframes vl-glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 0px transparent); }
+  50%       { filter: drop-shadow(0 0 8px oklch(0.7 0.16 250 / 55%)); }
+}
+
+/* ── Utility classes used by the landing page ──────────────── */
+
+/* Hero lines / badge — staggered via --vl-delay custom prop */
+@utility vl-rise {
+  animation: vl-rise-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--vl-delay, 0ms) both;
+}
+
+/* Balance card container entrance */
+@utility vl-card-enter {
+  animation: vl-card-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--vl-delay, 0ms) both;
+}
+
+/* Continuous float applied after entrance */
+@utility vl-float {
+  animation: vl-float 7s ease-in-out infinite;
+}
+
+/* "exactly" glow pulse — infinite, slow */
+@utility vl-glow-pulse {
+  animation: vl-glow-pulse 3.5s ease-in-out infinite;
+}
+
+/* Reduced-motion overrides — instant final state, no floats */
+@media (prefers-reduced-motion: reduce) {
+  .vl-rise,
+  .vl-card-enter,
+  .vl-float,
+  .vl-glow-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
