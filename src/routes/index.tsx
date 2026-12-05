@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Lock, ShieldCheck, Wallet } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { useLiveBalances, type FlashDirection } from "@/hooks/useLandingAnimations";
+import {
+  useLiveBalances,
+  type FlashDirection,
+} from "@/hooks/useLandingAnimations";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -13,21 +16,47 @@ export const Route = createFileRoute("/")({
         content:
           "Vaultline is a premium digital banking experience with real-time balances, secure withdrawal requests, time-locked savings and full administrative controls.",
       },
-      { property: "og:title",        content: "Vaultline — Modern Digital Banking Platform" },
-      { property: "og:description",  content: "Vaultline is a premium digital banking experience with real-time balances, secure withdrawal requests, time-locked savings and full administrative controls." },
-      { property: "og:type",         content: "website" },
-      { property: "og:url",          content: "https://veltrix-x.vercel.app" },
-      { property: "og:site_name",    content: "Vaultline" },
-      { property: "og:image",        content: "https://veltrix-x.vercel.app/og-image.png" },
-      { property: "og:image:width",  content: "1200" },
+      {
+        property: "og:title",
+        content: "Vaultline — Modern Digital Banking Platform",
+      },
+      {
+        property: "og:description",
+        content:
+          "Vaultline is a premium digital banking experience with real-time balances, secure withdrawal requests, time-locked savings and full administrative controls.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://veltrix-x.vercel.app" },
+      { property: "og:site_name", content: "Vaultline" },
+      {
+        property: "og:image",
+        content: "https://veltrix-x.vercel.app/og-image.png",
+      },
+      { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt",    content: "Vaultline — Modern Digital Banking Platform" },
-      { property: "og:image:type",   content: "image/png" },
-      { name: "twitter:card",        content: "summary_large_image" },
-      { name: "twitter:title",       content: "Vaultline — Modern Digital Banking Platform" },
-      { name: "twitter:description", content: "Vaultline is a premium digital banking experience with real-time balances, secure withdrawal requests, time-locked savings and full administrative controls." },
-      { name: "twitter:image",       content: "https://veltrix-x.vercel.app/og-image.png" },
-      { name: "twitter:image:alt",   content: "Vaultline — Modern Digital Banking Platform" },
+      {
+        property: "og:image:alt",
+        content: "Vaultline — Modern Digital Banking Platform",
+      },
+      { property: "og:image:type", content: "image/png" },
+      { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Vaultline — Modern Digital Banking Platform",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Vaultline is a premium digital banking experience with real-time balances, secure withdrawal requests, time-locked savings and full administrative controls.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://veltrix-x.vercel.app/og-image.png",
+      },
+      {
+        name: "twitter:image:alt",
+        content: "Vaultline — Modern Digital Banking Platform",
+      },
     ],
   }),
   component: Landing,
@@ -55,8 +84,8 @@ const features = [
 // These are the SSR values and the base values the live animation drifts around.
 // Total is derived from the other three (never hardcoded separately).
 const BASE_AVAILABLE = 18_491.03;
-const BASE_LOCKED    =  4_235.25;
-const BASE_PENDING   =  1_244.02;
+const BASE_LOCKED = 4_235.25;
+const BASE_PENDING = 1_244.02;
 
 // Entrance animation delay ladder (ms).
 const CARD_ENTER_DELAY = 300;
@@ -75,7 +104,9 @@ function FlashSpan({
   return (
     <span
       key={dir === "none" ? "idle" : value}
-      className={[className, dir !== "none" ? "vl-flash" : ""].filter(Boolean).join(" ")}
+      className={[className, dir !== "none" ? "vl-flash" : ""]
+        .filter(Boolean)
+        .join(" ")}
     >
       {value}
     </span>
@@ -84,9 +115,16 @@ function FlashSpan({
 
 // ─── Animated balance card ───────────────────────────────────────────────────
 function BalanceCard() {
-  const { total, available, locked, pending,
-          flashTotal, flashAvailable, flashLocked, flashPending } =
-    useLiveBalances(BASE_AVAILABLE, BASE_LOCKED, BASE_PENDING);
+  const {
+    total,
+    available,
+    locked,
+    pending,
+    flashTotal,
+    flashAvailable,
+    flashLocked,
+    flashPending,
+  } = useLiveBalances(BASE_AVAILABLE, BASE_LOCKED, BASE_PENDING);
 
   return (
     /*
@@ -118,8 +156,8 @@ function BalanceCard() {
             {(
               [
                 ["Available", available, flashAvailable, 0],
-                ["Locked",    locked,    flashLocked,    120],
-                ["Pending",   pending,   flashPending,   240],
+                ["Locked", locked, flashLocked, 120],
+                ["Pending", pending, flashPending, 240],
               ] as [string, string, FlashDirection, number][]
             ).map(([label, value, dir, extraDelay]) => (
               <div
@@ -146,9 +184,9 @@ function BalanceCard() {
         <div className="surface-card mt-4 space-y-3 p-5">
           {(
             [
-              ["Salary credit",        "+ $4,500.00", 0],
-              ["Withdrawal request",   "− $1,244.02", 100],
-              ["Funds locked",         "− $2,000.00", 200],
+              ["Salary credit", "+ $4,500.00", 0],
+              ["Withdrawal request", "− $1,244.02", 100],
+              ["Funds locked", "− $2,000.00", 200],
             ] as [string, string, number][]
           ).map(([label, value, extraDelay]) => (
             <div
@@ -195,8 +233,8 @@ function Landing() {
               className="vl-rise inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted-foreground"
               style={{ "--vl-delay": "0ms" } as React.CSSProperties}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-success" />
-              A financial platform — where your funds are managed securely.
+              <span className="h-1.5 w-1.5 rounded-full bg-success" />A
+              financial platform — where your funds are managed securely.
             </span>
 
             {/* Headline — two visual lines, staggered 100ms apart */}
@@ -213,8 +251,8 @@ function Landing() {
                 className="vl-rise block"
                 style={{ "--vl-delay": "200ms" } as React.CSSProperties}
               >
-                <span className="text-gradient vl-glow-pulse">exactly</span>
-                {" "}where your money stands.
+                <span className="text-gradient vl-glow-pulse">exactly</span>{" "}
+                where your money stands.
               </span>
             </h1>
 
