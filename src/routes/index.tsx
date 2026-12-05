@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Lock, ShieldCheck, Wallet } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { useCountUp } from "@/hooks/useLandingAnimations";
+import { useLiveBalances, type FlashDirection } from "@/hooks/useLandingAnimations";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -51,34 +51,54 @@ const features = [
   },
 ];
 
-// ─── Balance card amounts ─────────────────────────────────────────────────────
-const TOTAL     = 23_970.30;
-const AVAILABLE = 18_491.03;
-const LOCKED    =  4_235.25;
-const PENDING   =  1_244.02;
+// ─── Balance card base amounts ────────────────────────────────────────────────
+// These are the SSR values and the base values the live animation drifts around.
+// Total is derived from the other three (never hardcoded separately).
+const BASE_AVAILABLE = 18_491.03;
+const BASE_LOCKED    =  4_235.25;
+const BASE_PENDING   =  1_244.02;
 
-// Count-up delay ladder (ms): card enters at 300ms, counts start 100ms later
-const CARD_ENTER_DELAY  = 300;
-const COUNT_START_DELAY = 400;
+// Entrance animation delay ladder (ms).
+const CARD_ENTER_DELAY = 300;
+
+// ─── Flash helper — adds/removes the vl-flash class to trigger the keyframe ──
+// We key the span with a counter so React sees a new element and replays it.
+function FlashSpan({
+  value,
+  dir,
+  className,
+}: {
+  value: string;
+  dir: FlashDirection;
+  className?: string;
+}) {
+  return (
+    <span
+      key={dir === "none" ? "idle" : value}
+      className={[className, dir !== "none" ? "vl-flash" : ""].filter(Boolean).join(" ")}
+    >
+      {value}
+    </span>
+  );
+}
 
 // ─── Animated balance card ───────────────────────────────────────────────────
 function BalanceCard() {
-  const total     = useCountUp(TOTAL,     1500, COUNT_START_DELAY);
-  const available = useCountUp(AVAILABLE, 1400, COUNT_START_DELAY + 60);
-  const locked    = useCountUp(LOCKED,    1400, COUNT_START_DELAY + 120);
-  const pending   = useCountUp(PENDING,   1400, COUNT_START_DELAY + 180);
+  const { total, available, locked, pending,
+          flashTotal, flashAvailable, flashLocked, flashPending } =
+    useLiveBalances(BASE_AVAILABLE, BASE_LOCKED, BASE_PENDING);
 
   return (
     /*
-     * Wrapper handles the entrance animation; the inner div handles float.
-     * Splitting them avoids compositing the translate from two simultaneous
-     * animations on the same element.
+     * Outer div: entrance animation (vl-card-enter).
+     * Inner div: continuous float (vl-float).
+     * Keeping them on separate elements avoids compositing two simultaneous
+     * transforms on the same layer.
      */
     <div
       className="vl-card-enter"
       style={{ "--vl-delay": `${CARD_ENTER_DELAY}ms` } as React.CSSProperties}
     >
-      {/* ── Float wrapper ── */}
       <div className="vl-float">
         {/* ── Balance card ── */}
         <div className="balance-gradient rounded-3xl border border-white/10 p-7 shadow-[var(--shadow-float)]">
@@ -86,22 +106,22 @@ function BalanceCard() {
             Total balance
           </p>
           {/*
-           * tabular-nums keeps column width stable during the count-up.
-           * The SSR HTML contains the real final value; JS replaces it from $0.
+           * tabular-nums keeps column width stable while numbers change.
+           * SSR renders the real base value; JS animates from there.
            */}
           <p className="numeric mt-2 text-4xl font-extrabold text-primary-foreground sm:text-5xl">
-            {total}
+            <FlashSpan value={total} dir={flashTotal} />
           </p>
 
           {/* ── Three pills — staggered fade-in ── */}
           <div className="mt-7 grid grid-cols-3 gap-3">
             {(
               [
-                ["Available", available, 0],
-                ["Locked",    locked,    120],
-                ["Pending",   pending,   240],
-              ] as [string, string, number][]
-            ).map(([label, value, extraDelay]) => (
+                ["Available", available, flashAvailable, 0],
+                ["Locked",    locked,    flashLocked,    120],
+                ["Pending",   pending,   flashPending,   240],
+              ] as [string, string, FlashDirection, number][]
+            ).map(([label, value, dir, extraDelay]) => (
               <div
                 key={label}
                 className="vl-rise rounded-2xl bg-black/20 p-3"
@@ -115,7 +135,7 @@ function BalanceCard() {
                   {label}
                 </p>
                 <p className="numeric mt-1 text-sm font-bold text-primary-foreground">
-                  {value}
+                  <FlashSpan value={value} dir={dir} />
                 </p>
               </div>
             ))}

@@ -239,6 +239,18 @@
   50%       { filter: drop-shadow(0 0 8px oklch(0.7 0.16 250 / 55%)); }
 }
 
+/* ── B4. Number flash: neutral white scale + opacity pulse ── */
+/* "up" and "down" variants share the same keyframe.           */
+/* The subtle scale (1→1.03→1) is the only change; colour     */
+/* is kept neutral (white glow) so the existing palette is     */
+/* never modified. Total duration: 500ms (matches flashDurationMs). */
+@keyframes vl-flash {
+  0%   { opacity: 1; transform: scale(1); }
+  25%  { opacity: 1; transform: scale(1.03);
+         filter: drop-shadow(0 0 6px oklch(0.95 0.01 250 / 55%)); }
+  100% { opacity: 1; transform: scale(1); filter: none; }
+}
+
 /* ── Utility classes used by the landing page ──────────────── */
 
 /* Hero lines / badge — staggered via --vl-delay custom prop */
@@ -261,12 +273,18 @@
   animation: vl-glow-pulse 3.5s ease-in-out infinite;
 }
 
+/* Number flash — triggered by adding this class, removed after 500ms */
+@utility vl-flash {
+  animation: vl-flash 500ms ease-out both;
+}
+
 /* Reduced-motion overrides — instant final state, no floats */
 @media (prefers-reduced-motion: reduce) {
   .vl-rise,
   .vl-card-enter,
   .vl-float,
-  .vl-glow-pulse {
+  .vl-glow-pulse,
+  .vl-flash {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
